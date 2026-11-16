@@ -32,10 +32,20 @@ src/
   extract/         # in-page IIFE bundle, one pure extractor per site
   telemetry/       # (planned) event schema + sender; enforces the privacy rule above
 eval/              # (planned) fixtures/, run.ts, baseline.json, runs/ (gitignored)
-scripts/           # Node-only: analyze-one.ts, check-bundle.ts (postbuild), lib/load-env.ts
-samples/           # fictional posting and resume for analyze-one
+scripts/ samples/  # Node-only CLI, postbuild check, env loader; fictional sample posting + resume
 tests/             # Vitest unit tests, including frozen v1 snapshots
 ```
+
+## Eval scorecard (planned)
+
+Shared metrics, reported per prompt version. v2 becomes the default only if it matches or beats v1. Log every comparison in `eval/EXPERIMENTS.md`.
+
+- Valid tool call rate: share of analyses that return a `record_fit_analysis` call passing validation
+- Recommendation agreement: apply/stretch/skip vs the fixture label
+- Requirement priority agreement: share of requirements whose required/preferred matches the label
+- Priority consistency: across 3 runs per case, share of requirements whose priority is stable
+- Hard gate leakage (v2 only): any `red_flags` item restating a `hardGates` item is a defect
+- Output tokens and latency per analysis
 
 ## Known constraints
 

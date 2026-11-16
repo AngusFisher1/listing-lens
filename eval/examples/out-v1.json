@@ -1,0 +1,113 @@
+{
+  "role_title": "Senior Backend Engineer, Payments",
+  "company": "Northwind Logistics",
+  "location": "Chicago, IL",
+  "work_arrangement": "hybrid",
+  "compensation": "$165,000 to $195,000",
+  "seniority": "Senior",
+  "fit_score": 8,
+  "recommendation": "apply",
+  "summary": "Jordan is a strong match for this role. Their Go refunds service, double-entry audit table, and 900M-row Postgres migration map directly onto the payments, ledger, and large-table migration requirements. The main concerns are about 6 years of experience, which is right at the threshold, and no demonstrated event streaming, compliance, or mentoring experience.",
+  "requirements": [
+    {
+      "requirement": "6+ years of professional backend engineering experience",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "Backend roles from 2019 to present at Lumen Health (2019-2021) and Brightcart (2021-present), about 6 years depending on the current date. This is at the minimum threshold, with no margin."
+    },
+    {
+      "requirement": "Production experience with Go or Java",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "Built the Go refunds service handling 40k refunds a day at Brightcart. Also built Java/Spring services at Lumen Health."
+    },
+    {
+      "requirement": "Deep PostgreSQL experience, including schema migrations on large tables",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "Led a zero-downtime migration of a 900M-row Postgres orders table to a partitioned schema."
+    },
+    {
+      "requirement": "Experience building payment, billing, or ledger systems",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "Built the refunds service and added idempotency keys and a double-entry audit table to the refunds flow. This is directly relevant to ledger work, though refunds are not carrier payouts or full invoicing."
+    },
+    {
+      "requirement": "Authorized to work in the US without sponsorship",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "The resume states US citizen."
+    },
+    {
+      "requirement": "Comfortable with an on-call rotation (one week in six)",
+      "priority": "required",
+      "status": "strong_match",
+      "evidence": "On-call for the checkout and refunds services at Brightcart. The rotation frequency is not stated."
+    },
+    {
+      "requirement": "Kafka or another event streaming platform",
+      "priority": "preferred",
+      "status": "experience_gap",
+      "evidence": "No streaming platform appears in the resume or skills. This matters because the role involves migrating the ledger to an event-sourced model."
+    },
+    {
+      "requirement": "Experience with SOX or PCI compliance",
+      "priority": "preferred",
+      "status": "resume_gap",
+      "evidence": "The audit table in the refunds flow suggests audit-minded work, and e-commerce checkout often touches PCI scope. The resume does not mention either compliance regime."
+    },
+    {
+      "requirement": "Kubernetes in production",
+      "priority": "preferred",
+      "status": "strong_match",
+      "evidence": "Moved batch jobs onto Kubernetes (EKS) at Lumen Health. Kubernetes is also listed in skills."
+    },
+    {
+      "requirement": "Mentor two mid-level engineers",
+      "priority": "required",
+      "status": "resume_gap",
+      "evidence": "Led the Postgres migration, which suggests technical leadership. The resume shows no explicit mentoring or direct guidance of other engineers."
+    },
+    {
+      "requirement": "Partner with Finance on reconciliation and audit requirements",
+      "priority": "required",
+      "status": "resume_gap",
+      "evidence": "The double-entry audit table implies audit requirements were handled. The resume does not mention working with a Finance team."
+    },
+    {
+      "requirement": "Event-sourced ledger design",
+      "priority": "required",
+      "status": "experience_gap",
+      "evidence": "No event sourcing is shown. The double-entry design is adjacent but is a different pattern from an event-sourced model."
+    }
+  ],
+  "overclaim_risks": [
+    "Do not claim event sourcing or Kafka experience. The ledger migration is a core part of the job and the resume shows neither.",
+    "Do not claim SOX or PCI experience unless Jordan has actually worked within those controls.",
+    "Do not describe the refunds work as a full ledger or payouts platform. It is a refunds service with an audit table.",
+    "Do not claim formal mentoring or people leadership unless it actually happened. Leading the migration is not the same as mentoring.",
+    "Do not round up the years of experience. The total is roughly 6, so state the dates plainly."
+  ],
+  "tailoring_moves": [
+    "Lead with the refunds service: Go, 40k refunds a day, idempotency keys, and the double-entry audit table. Frame it as money-movement correctness work.",
+    "Put the 900M-row zero-downtime Postgres migration near the top and add specifics such as the partitioning strategy, cutover approach, and rollback plan.",
+    "Add any real examples of working with Finance, auditors, or compliance teams on refunds reconciliation or audit requirements.",
+    "Add any real mentoring, such as onboarding, code review, or guiding junior engineers. Leave it out if none exists.",
+    "Add any real exposure to event-driven patterns, queues, or change data capture, and PCI scope from checkout work, if they exist.",
+    "State the date ranges clearly so the 6+ years is easy to verify, and quantify on-call ownership for checkout and refunds."
+  ],
+  "red_flags": [
+    "The role combines ownership of a service handling about $2B a year with an event-sourced ledger migration. That is a large scope for one senior hire, so ask how the team is resourced.",
+    "The posting asks for mentoring two mid-level engineers, which implies some people-leadership expectations beyond a pure individual-contributor role.",
+    "The posting does not mention equity or bonus, and the hybrid schedule requires 3 days in the Chicago office."
+  ],
+  "questions_to_ask": [
+    "How far along is the event-sourced ledger migration? Is there an existing design, or would this hire shape it?",
+    "What event streaming platform is planned or in use, and how much ramp-up time is expected for someone new to it?",
+    "How does the team work with Finance on reconciliation, and which audit or compliance regimes (SOX, PCI) apply?",
+    "What does the payout service look like today in terms of stack, volume, and incident history?",
+    "What is the on-call load in practice for the one-in-six rotation?",
+    "Is the compensation range base only? Is there a bonus or equity?"
+  ]
+}
