@@ -20,6 +20,7 @@ Stack: TypeScript (strict), React, Vite (three configs: app, service worker, ext
 - No em dashes in any user-facing copy (UI strings, Store listing, README). Use a colon, comma, or period.
 - US English everywhere.
 - `src/core` must stay free of `chrome.*`, `window`, and `document` so it runs in plain Node.
+- Real postings in `eval/fixtures/postings/` are committed only while the repo is private. Before it goes public, move that folder out of git or replace the postings with paraphrased versions.
 
 ## Layout
 

@@ -1,7 +1,8 @@
 # Riley Okafor
 Fictional persona for evaluation. All names, companies, and products are invented.
 
-Product Manager, Denver, CO. US citizen. Open to remote or hybrid.
+Product Manager. US citizen.
+Location: Denver, CO. Remote, or hybrid in the Denver area. Will not relocate.
 
 ## Experience
 

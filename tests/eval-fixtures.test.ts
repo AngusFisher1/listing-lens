@@ -104,6 +104,25 @@ describe('loadFixtures', () => {
     expectProblems('labels.recommendation', 'low must be <= high')
   })
 
+  it('rejects a score range wider than 3 values', () => {
+    write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, scoreRange: [4, 7] } })
+    expectProblems('spans more than 3 values')
+  })
+
+  it('accepts ranges that touch the adjacent band', () => {
+    write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, recommendation: 'apply', scoreRange: [5, 7] } })
+    expect(() => loadFixtures(root)).not.toThrow()
+    write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, recommendation: 'skip', scoreRange: [4, 6] } })
+    expect(() => loadFixtures(root)).not.toThrow()
+  })
+
+  it('rejects ranges that cross into the band two away', () => {
+    write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, recommendation: 'apply', scoreRange: [4, 6] } })
+    expectProblems('apply range reaches the skip band')
+    write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, recommendation: 'skip', scoreRange: [5, 7] } })
+    expectProblems('skip range reaches the apply band')
+  })
+
   it('rejects a score outside 1 to 10', () => {
     write('cases/acme-pm__persona-a.json', { ...GOOD_CASE, labels: { ...GOOD_CASE.labels, scoreRange: [0, 11] } })
     expectProblems('labels.scoreRange.0', 'labels.scoreRange.1')

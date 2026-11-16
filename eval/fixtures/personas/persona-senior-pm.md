@@ -1,7 +1,8 @@
 # Morgan Delacroix-Patel
 Fictional persona for evaluation. All names, companies, and products are invented.
 
-Group Product Manager, Seattle, WA. US permanent resident. Open to hybrid.
+Group Product Manager. US permanent resident.
+Location: Seattle, WA. Remote, or hybrid or on-site in the Seattle area. Will not relocate.
 
 ## Experience
 

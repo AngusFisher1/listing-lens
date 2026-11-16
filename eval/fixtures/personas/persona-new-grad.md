@@ -1,7 +1,8 @@
 # Sam Nakamura-Reyes
 Fictional persona for evaluation. All names, companies, and products are invented.
 
-Recent graduate, Austin, TX. US citizen. Open to relocation and on-site roles.
+Recent graduate. US citizen.
+Location: Austin, TX. Remote, hybrid, or on-site anywhere in the US. Will relocate.
 
 ## Experience
 

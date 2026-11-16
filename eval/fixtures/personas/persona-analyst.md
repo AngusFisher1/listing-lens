@@ -1,7 +1,8 @@
 # Jordan Asante-Whitfield
 Fictional persona for evaluation. All names, companies, and products are invented.
 
-Senior Data Analyst moving into product management. Chicago, IL. US citizen. Open to hybrid.
+Senior Data Analyst moving into product management. US citizen.
+Location: Chicago, IL. Remote, or hybrid in the Chicago area. Will not relocate.
 
 ## Experience
 

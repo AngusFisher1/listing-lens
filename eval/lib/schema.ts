@@ -28,12 +28,29 @@ export const PostingFile = z.object({
 
 const Score = z.number().int().min(1).max(10)
 
+// LABELING.md: ranges span at most 3 values and may not cross into the band two away
+// (apply 7-10, stretch 4-7, skip 1-4).
+const MAX_RANGE_SPAN = 2
+const APPLY_MIN_LOW = 5
+const SKIP_MAX_HIGH = 6
+
 export const CaseLabels = z.object({
   recommendation: Recommendation,
   scoreRange: z.tuple([Score, Score]).refine(([lo, hi]) => lo <= hi, 'low must be <= high'),
   topGap: NonEmpty.nullable(),
   notes: z.string(),
-}).strict()
+}).strict().superRefine((l, ctx) => {
+  const [lo, hi] = l.scoreRange
+  if (hi - lo > MAX_RANGE_SPAN) {
+    ctx.addIssue({ code: 'custom', path: ['scoreRange'], message: `spans more than 3 values (max width e.g. [6, 8])` })
+  }
+  if (l.recommendation === 'apply' && lo < APPLY_MIN_LOW) {
+    ctx.addIssue({ code: 'custom', path: ['scoreRange'], message: `apply range reaches the skip band (low must be ${APPLY_MIN_LOW} or more)` })
+  }
+  if (l.recommendation === 'skip' && hi > SKIP_MAX_HIGH) {
+    ctx.addIssue({ code: 'custom', path: ['scoreRange'], message: `skip range reaches the apply band (high must be ${SKIP_MAX_HIGH} or less)` })
+  }
+})
 
 /** `labels: null` marks an unlabeled stub. */
 export const CaseFile = z.object({
