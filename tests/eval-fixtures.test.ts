@@ -180,6 +180,39 @@ describe('posting cleanup for import', () => {
     expect(out).toContain('Own the roadmap')
   })
 
+  it('drops hiring-tool notices, fraud notices, and emoji or prefixed benefits headings, but keeps pay', () => {
+    const raw = [
+      'Requirements',
+      '- 5+ years of product management',
+      '',
+      'Compensation',
+      '$160,000 - $210,000',
+      '',
+      'Notice Regarding Use of AI and Automated Tools: To streamline our hiring process, we use an automated recruitment tool.',
+      '',
+      'How it works: the tool does not replace human review, and no AI-enabled tool is used to discriminate.',
+      '',
+      '💸 Benefits and Perks:',
+      '- 💻 Remote-first culture',
+      '',
+      'The Engine Edge: Perks & Compensation',
+      '- Benefits: see our site',
+      '',
+      'Location',
+      'Remote, US',
+      '',
+      'Fraudulent Employment Offers',
+      'We are aware of scams involving fake job interviews.',
+      '',
+      'We offer a 401(k) plan with employer matching and 16 weeks of paid parental leave.',
+    ].join('\n')
+    const out = cleanPosting(raw)
+    expect(out).toContain('5+ years of product management')
+    expect(out).toContain('$160,000 - $210,000')
+    expect(out).toContain('Remote, US')
+    expect(out).not.toMatch(/automated|AI-enabled|Remote-first culture|see our site|scams|401\(k\)/)
+  })
+
   it('treats case, punctuation, and whitespace differences as duplicates', () => {
     expect(contentHash('Senior PM,  5+ years!')).toBe(contentHash('senior pm 5 years'))
     expect(contentHash('Senior PM')).not.toBe(contentHash('Junior PM'))

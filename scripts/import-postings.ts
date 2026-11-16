@@ -1,5 +1,6 @@
 // Usage: npm run import-postings -- <folder> [--root eval/fixtures] [--dry-run]
 // Creates an unlabeled posting stub per new .txt/.md file and one case stub per persona. Never overwrites.
+// Files whose names start with "_" are skipped.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -32,7 +33,10 @@ if (fixtures.personas.length === 0) {
 
 const takenIds = new Set(fixtures.postings.map((p) => p.id))
 const seenHashes = new Map(fixtures.postings.map((p) => [contentHash(p.postingText), p.id]))
-const sources = readdirSync(folder).filter((f) => ['.txt', '.md'].includes(extname(f).toLowerCase())).sort()
+// Files starting with "_" (for example _MANIFEST.txt) are notes, not postings.
+const sources = readdirSync(folder)
+  .filter((f) => ['.txt', '.md'].includes(extname(f).toLowerCase()) && !f.startsWith('_'))
+  .sort()
 
 let created = 0
 let caseStubs = 0
