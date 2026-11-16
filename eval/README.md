@@ -14,6 +14,8 @@ Offline evaluation for prompt and model changes. A prompt or model change merges
 
 How to label: [LABELING.md](LABELING.md).
 
+Stored fixture text is canonical. It has boilerplate (EEO, benefits, hiring notices) stripped, while the extension sends full page text, so eval input is slightly cleaner than production input.
+
 ## Scorecard (planned)
 
 Shared metrics, reported per prompt version. v2 becomes the default only if it matches or beats v1.
