@@ -2,7 +2,7 @@
 Fictional persona for evaluation. All names, companies, and products are invented.
 
 Product Manager. US citizen.
-Location: Denver, CO. Remote, or hybrid in the Denver area. Will not relocate.
+Location: Denver, CO. Remote only: no hybrid or on-site roles, including in Denver. Will not relocate.
 
 ## Experience
 

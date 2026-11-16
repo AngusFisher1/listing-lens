@@ -2,7 +2,7 @@
 Fictional persona for evaluation. All names, companies, and products are invented.
 
 Group Product Manager. US permanent resident.
-Location: Seattle, WA. Remote, or hybrid or on-site in the Seattle area. Will not relocate.
+Location: Seattle, WA. Remote, or hybrid or on-site in the Seattle or Portland, OR metro areas. Will not relocate.
 
 ## Experience
 

@@ -2,7 +2,7 @@
 Fictional persona for evaluation. All names, companies, and products are invented.
 
 Senior Data Analyst moving into product management. US citizen.
-Location: Chicago, IL. Remote, or hybrid in the Chicago area. Will not relocate.
+Location: Chicago, IL. Remote, or hybrid in the Chicago metro area only. No fully on-site roles. Will not relocate.
 
 ## Experience
 

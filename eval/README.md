@@ -24,3 +24,7 @@ Shared metrics, reported per prompt version. v2 becomes the default only if it m
 4. Priority consistency: across 3 runs per case, share of requirements whose priority is stable
 5. Hard gate leakage (v2 only): any `red_flags` item restating a `hardGates` item is a defect
 6. Output tokens and latency per analysis
+
+## TODO
+
+- Gate lint: flag any `apply` or `stretch` case where the persona plausibly fails one of the posting's `hardGates` (location, work authorization, clearance, license, degree). LABELING.md says a failed gate is always `skip`, but the loader cannot check it because it means comparing persona text with gate text.

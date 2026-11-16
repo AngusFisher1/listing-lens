@@ -2,7 +2,7 @@
 Fictional persona for evaluation. All names, companies, and products are invented.
 
 Recent graduate. US citizen.
-Location: Austin, TX. Remote, hybrid, or on-site anywhere in the US. Will relocate.
+Location: Austin, TX. Will relocate anywhere in the US for a remote, hybrid, or on-site role.
 
 ## Experience
 
