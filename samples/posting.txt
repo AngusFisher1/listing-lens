@@ -1,0 +1,26 @@
+Senior Backend Engineer, Payments
+Northwind Logistics (fictional company for testing)
+Location: Chicago, IL (hybrid, 3 days in office)
+Salary range: $165,000 to $195,000
+
+About the role
+Northwind moves freight for 4,000 shippers. Our Payments team owns invoicing, carrier payouts, and the ledger that reconciles both. You will design and run services that move about $2B a year.
+
+What you'll do
+- Own the carrier payout service end to end: design, build, on-call
+- Migrate the ledger from a monolithic Postgres schema to an event-sourced model
+- Partner with Finance on reconciliation and audit requirements
+- Mentor two mid-level engineers
+
+Requirements
+- 6+ years of professional backend engineering experience
+- Production experience with Go or Java
+- Deep PostgreSQL experience, including schema migrations on large tables
+- Experience building payment, billing, or ledger systems
+- Must be authorized to work in the US; we cannot sponsor visas
+- Comfortable with an on-call rotation (one week in six)
+
+Nice to have
+- Kafka or another event streaming platform
+- Experience with SOX or PCI compliance
+- Kubernetes in production

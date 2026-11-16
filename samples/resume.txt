@@ -1,0 +1,20 @@
+Jordan Rivera (fictional candidate for testing)
+Backend Engineer, Chicago, IL. US citizen.
+
+Experience
+
+Software Engineer II, Brightcart (e-commerce), 2021 to present
+- Built the refunds service in Go handling 40k refunds a day
+- Led a zero-downtime migration of a 900M-row Postgres orders table to a partitioned schema
+- Added idempotency keys and a double-entry audit table to the refunds flow
+- On-call for checkout and refunds services
+
+Software Engineer, Lumen Health, 2019 to 2021
+- Java/Spring services for appointment scheduling
+- Moved batch jobs onto Kubernetes (EKS)
+
+Skills
+Go, Java, PostgreSQL, Redis, Kubernetes, AWS, gRPC
+
+Education
+B.S. Computer Science, University of Illinois Chicago, 2019

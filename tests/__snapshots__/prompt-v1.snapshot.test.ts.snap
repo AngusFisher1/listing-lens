@@ -1,0 +1,327 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prompt v1 (frozen) > chat messages: first follow-up shares the tool_result turn 1`] = `
+[
+  {
+    "content": "<job_listing>
+Title: Senior Engineer
+Company: Acme
+Location: Remote
+Source: lever
+URL: https://jobs.lever.co/acme/123
+
+---
+
+Build payment systems.
+Own on-call.
+</job_listing>",
+    "role": "user",
+  },
+  {
+    "content": [
+      {
+        "id": "tu_1",
+        "input": {
+          "fit_score": 7,
+          "role_title": "Senior Engineer",
+        },
+        "name": "record_fit_analysis",
+        "type": "tool_use",
+      },
+    ],
+    "role": "assistant",
+  },
+  {
+    "content": [
+      {
+        "content": "Analysis recorded.",
+        "tool_use_id": "tu_1",
+        "type": "tool_result",
+      },
+      {
+        "text": "Why a 7?",
+        "type": "text",
+      },
+    ],
+    "role": "user",
+  },
+]
+`;
+
+exports[`prompt v1 (frozen) > chat messages: later follow-ups replay history 1`] = `
+[
+  {
+    "content": "<job_listing>
+Title: Senior Engineer
+Company: Acme
+Location: Remote
+Source: lever
+URL: https://jobs.lever.co/acme/123
+
+---
+
+Build payment systems.
+Own on-call.
+</job_listing>",
+    "role": "user",
+  },
+  {
+    "content": [
+      {
+        "id": "tu_1",
+        "input": {
+          "fit_score": 7,
+          "role_title": "Senior Engineer",
+        },
+        "name": "record_fit_analysis",
+        "type": "tool_use",
+      },
+    ],
+    "role": "assistant",
+  },
+  {
+    "content": [
+      {
+        "content": "Analysis recorded.",
+        "tool_use_id": "tu_1",
+        "type": "tool_result",
+      },
+      {
+        "text": "Why a 7?",
+        "type": "text",
+      },
+    ],
+    "role": "user",
+  },
+  {
+    "content": "Because of the Kafka gap.",
+    "role": "assistant",
+  },
+  {
+    "content": "How do I close it?",
+    "role": "user",
+  },
+]
+`;
+
+exports[`prompt v1 (frozen) > instruction (BASE_INSTRUCTION) 1`] = `
+"You are an expert career advisor. Analyze a job listing against the candidate's resume and produce a detailed, honest fit assessment.
+
+Be specific: use concrete evidence from the resume for every claim. Do not invent or assume experience the candidate hasn't demonstrated. Flag genuine gaps honestly — a hiring manager will notice them.
+
+You MUST respond by calling the record_fit_analysis tool with your complete structured assessment. Do not write a text response — only call the tool."
+`;
+
+exports[`prompt v1 (frozen) > record_fit_analysis tool schema 1`] = `
+{
+  "description": "Record a structured fit analysis for a job listing.
+
+Definitions:
+- resume_gap: the experience is plausible given the candidate's background but the resume doesn't explicitly show it
+- experience_gap: the candidate genuinely does not have this experience",
+  "input_schema": {
+    "properties": {
+      "company": {
+        "type": "string",
+      },
+      "compensation": {
+        "description": "As stated in the listing; null if absent.",
+        "type": [
+          "string",
+          "null",
+        ],
+      },
+      "fit_score": {
+        "maximum": 10,
+        "minimum": 1,
+        "type": "integer",
+      },
+      "location": {
+        "type": [
+          "string",
+          "null",
+        ],
+      },
+      "overclaim_risks": {
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "questions_to_ask": {
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "recommendation": {
+        "enum": [
+          "apply",
+          "stretch",
+          "skip",
+        ],
+        "type": "string",
+      },
+      "red_flags": {
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "requirements": {
+        "items": {
+          "properties": {
+            "evidence": {
+              "type": "string",
+            },
+            "priority": {
+              "enum": [
+                "required",
+                "preferred",
+              ],
+              "type": "string",
+            },
+            "requirement": {
+              "type": "string",
+            },
+            "status": {
+              "enum": [
+                "strong_match",
+                "resume_gap",
+                "experience_gap",
+              ],
+              "type": "string",
+            },
+          },
+          "required": [
+            "requirement",
+            "priority",
+            "status",
+            "evidence",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "role_title": {
+        "type": "string",
+      },
+      "seniority": {
+        "type": "string",
+      },
+      "summary": {
+        "description": "2-3 sentences of plain prose.",
+        "type": "string",
+      },
+      "tailoring_moves": {
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "work_arrangement": {
+        "enum": [
+          "remote",
+          "hybrid",
+          "onsite",
+          "unknown",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "role_title",
+      "company",
+      "location",
+      "work_arrangement",
+      "compensation",
+      "seniority",
+      "fit_score",
+      "recommendation",
+      "summary",
+      "requirements",
+      "overclaim_risks",
+      "tailoring_moves",
+      "red_flags",
+      "questions_to_ask",
+    ],
+    "type": "object",
+  },
+  "name": "record_fit_analysis",
+}
+`;
+
+exports[`prompt v1 (frozen) > system blocks with custom instructions 1`] = `
+[
+  {
+    "text": "You are an expert career advisor. Analyze a job listing against the candidate's resume and produce a detailed, honest fit assessment.
+
+Be specific: use concrete evidence from the resume for every claim. Do not invent or assume experience the candidate hasn't demonstrated. Flag genuine gaps honestly — a hiring manager will notice them.
+
+You MUST respond by calling the record_fit_analysis tool with your complete structured assessment. Do not write a text response — only call the tool.",
+    "type": "text",
+  },
+  {
+    "text": "Prefer remote roles.",
+    "type": "text",
+  },
+  {
+    "cache_control": {
+      "type": "ephemeral",
+    },
+    "text": "<resume>
+RESUME TEXT
+</resume>",
+    "type": "text",
+  },
+]
+`;
+
+exports[`prompt v1 (frozen) > system blocks without custom instructions 1`] = `
+[
+  {
+    "text": "You are an expert career advisor. Analyze a job listing against the candidate's resume and produce a detailed, honest fit assessment.
+
+Be specific: use concrete evidence from the resume for every claim. Do not invent or assume experience the candidate hasn't demonstrated. Flag genuine gaps honestly — a hiring manager will notice them.
+
+You MUST respond by calling the record_fit_analysis tool with your complete structured assessment. Do not write a text response — only call the tool.",
+    "type": "text",
+  },
+  {
+    "cache_control": {
+      "type": "ephemeral",
+    },
+    "text": "<resume>
+RESUME TEXT
+</resume>",
+    "type": "text",
+  },
+]
+`;
+
+exports[`prompt v1 (frozen) > user message 1`] = `
+"<job_listing>
+Title: Senior Engineer
+Company: Acme
+Location: Remote
+Source: lever
+URL: https://jobs.lever.co/acme/123
+
+---
+
+Build payment systems.
+Own on-call.
+</job_listing>"
+`;
+
+exports[`prompt v1 (frozen) > user message 2`] = `
+"<job_listing>
+Source: lever
+URL: https://jobs.lever.co/acme/123
+
+---
+
+Build payment systems.
+Own on-call.
+</job_listing>"
+`;

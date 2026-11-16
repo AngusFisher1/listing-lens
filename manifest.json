@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Listing Lens",
+  "version": "0.1.0",
+  "description": "Analyze job listings with Claude",
+  "permissions": ["sidePanel", "storage", "scripting", "tabs"],
+  "host_permissions": [
+    "https://www.linkedin.com/jobs/*",
+    "https://linkedin.com/jobs/*",
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.ashbyhq.com/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://www.indeed.com/*",
+    "https://indeed.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Listing Lens"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

@@ -1,0 +1,2 @@
+# Keep LF everywhere: v1 prompt strings and snapshots must stay byte-identical across checkouts.
+* text=auto eol=lf
