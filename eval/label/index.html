@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Lens Labeling</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f7f9; --border: #dfe2e7; --text: #1b1f24; --muted: #667085;
+    --accent: #2563eb; --accent-text: #fff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+    --mark-years: #fde68a; --mark-gate: #fecaca; --mark-word: #dbeafe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181d; --panel: #1f2229; --border: #343842; --text: #e7e9ee; --muted: #9aa3b2;
+      --accent: #4f8cff; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+      --mark-years: #6b5310; --mark-gate: #6b1f1f; --mark-word: #1e3a6b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  header h1 { font-size: 15px; margin: 0 12px 0 0; }
+  .tabs button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .progress { color: var(--muted); margin-left: 4px; }
+  .spacer { flex: 1; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  select, input[type=text], input[type=number], textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0; height: calc(100vh - 50px); }
+  main.cases { grid-template-columns: 1fr 1fr 360px; }
+  .pane { overflow: auto; padding: 16px; border-right: 1px solid var(--border); }
+  .pane:last-child { border-right: none; }
+  .pane h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .doc { white-space: pre-wrap; word-wrap: break-word; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  mark { border-radius: 3px; padding: 0 2px; color: inherit; }
+  mark.years { background: var(--mark-years); }
+  mark.gate { background: var(--mark-gate); }
+  mark.word { background: var(--mark-word); }
+  .legend { display: flex; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+  .field { margin-bottom: 16px; }
+  .field > label, .field > .label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .row input[type=text] { flex: 1; min-width: 0; }
+  .toggle.required { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+  .toggle.preferred { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+  .recs { display: flex; gap: 6px; }
+  .recs button { flex: 1; padding: 8px; }
+  .recs button.on.apply { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .recs button.on.stretch { background: var(--warn); color: #fff; border-color: var(--warn); }
+  .recs button.on.skip { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--border); }
+  .status { font-size: 13px; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); white-space: pre-wrap; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); }
+  .pill.done { color: var(--ok); border-color: var(--ok); }
+  .selbar { display: none; gap: 6px; margin-bottom: 8px; }
+  .selbar.show { display: flex; }
+  .summary { font-size: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .problems { margin: 24px; padding: 16px; border: 1px solid var(--bad); border-radius: 8px; color: var(--bad); white-space: pre-wrap; }
+  .empty { margin: 24px; color: var(--muted); }
+  kbd { font-size: 11px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+  @media (max-width: 900px) { main, main.cases { grid-template-columns: 1fr; height: auto; } .pane { border-right: none; border-bottom: 1px solid var(--border); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Listing Lens labeling</h1>
+  <div class="tabs">
+    <button id="tab-postings">Postings</button>
+    <button id="tab-cases">Cases</button>
+  </div>
+  <span class="progress" id="progress"></span>
+  <span class="spacer"></span>
+  <select id="jump" aria-label="Jump to item"></select>
+  <button id="prev" title="Previous">&larr; Prev</button>
+  <button id="next" title="Next">Next &rarr;</button>
+  <button id="next-unlabeled">Next unlabeled</button>
+</header>
+<div id="root"></div>
+
+<script>
+'use strict'
+const $ = (sel, el = document) => el.querySelector(sel)
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+const YEARS_RE = /\b\d{1,2}\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:\+\s*)?years?\b/gi
+const GATE_WORDS = ['clearance', 'sponsorship', 'sponsor', 'authorized', 'authorization', 'citizen', 'citizenship', 'on-site', 'onsite', 'in-office', 'relocate', 'relocation', 'license', 'licensed', 'certification', 'degree']
+const KEY_WORDS = ['required', 'requirement', 'requirements', 'must', 'minimum', 'preferred', 'nice to have', 'bonus', 'plus']
+const WORD_RE = new RegExp('\\b(' + [...GATE_WORDS, ...KEY_WORDS].map((w) => w.replace(/[-\s]/g, '[-\\s]?')).join('|') + ')\\b', 'gi')
+
+function highlight(text) {
+  // Escape first, then wrap matches; matches never span escaped entities in practice.
+  let html = esc(text)
+  html = html.replace(YEARS_RE, (m) => `<mark class="years">${m}</mark>`)
+  html = html.replace(WORD_RE, (m) => {
+    const isGate = GATE_WORDS.some((g) => g.replace(/-/g, '').toLowerCase() === m.replace(/[-\s]/g, '').toLowerCase())
+    return `<mark class="${isGate ? 'gate' : 'word'}">${m}</mark>`
+  })
+  return html
+}
+
+let data = null
+const saved = (() => { try { return JSON.parse(localStorage.getItem('ll-label') || '{}') } catch { return {} } })()
+let mode = saved.mode === 'cases' ? 'cases' : 'postings'
+let postingIdx = saved.postingIdx || 0
+let caseIdx = saved.caseIdx || 0
+let dirty = false
+
+function remember() {
+  try { localStorage.setItem('ll-label', JSON.stringify({ mode, postingIdx, caseIdx })) } catch {}
+}
+
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+  const json = await res.json().catch(() => ({ problems: ['bad response'] }))
+  return { ok: res.ok, json }
+}
+
+async function reload() {
+  const r = await api('GET', '/api/data')
+  if (!r.ok) {
+    $('#root').innerHTML = `<div class="problems"><strong>Fixtures have problems. Fix these files, then reload.</strong>\n\n${esc((r.json.problems || []).join('\n'))}</div>`
+    return false
+  }
+  data = r.json
+  // Cases are every posting x persona pair, ordered by posting then persona.
+  data.pairs = []
+  for (const p of data.postings) for (const per of data.personas) {
+    const c = data.cases.find((x) => x.postingId === p.id && x.personaId === per.id)
+    data.pairs.push({ postingId: p.id, personaId: per.id, labels: c ? c.labels : null })
+  }
+  postingIdx = Math.min(postingIdx, Math.max(0, data.postings.length - 1))
+  caseIdx = Math.min(caseIdx, Math.max(0, data.pairs.length - 1))
+  return true
+}
+
+function confirmLeave() {
+  return !dirty || confirm('You have unsaved changes. Leave without saving?')
+}
+
+function go(fn) {
+  if (!confirmLeave()) return
+  fn(); dirty = false; remember(); render()
+}
+
+function setStatus(msg, kind) {
+  const el = $('#status'); if (!el) return
+  el.className = 'status ' + (kind || ''); el.textContent = msg
+}
+
+function renderHeader() {
+  $('#tab-postings').classList.toggle('active', mode === 'postings')
+  $('#tab-cases').classList.toggle('active', mode === 'cases')
+  const jump = $('#jump')
+  if (mode === 'postings') {
+    const done = data.postings.filter((p) => p.labels).length
+    $('#progress').textContent = `${done} / ${data.postings.length} postings labeled`
+    jump.innerHTML = data.postings.map((p, i) => `<option value="${i}">${p.labels ? '✓' : '·'} ${esc(p.id)}</option>`).join('')
+    jump.value = String(postingIdx)
+  } else {
+    const done = data.pairs.filter((c) => c.labels).length
+    $('#progress').textContent = `${done} / ${data.pairs.length} cases labeled`
+    jump.innerHTML = data.pairs.map((c, i) => `<option value="${i}">${c.labels ? '✓' : '·'} ${esc(c.postingId)} / ${esc(c.personaId)}</option>`).join('')
+    jump.value = String(caseIdx)
+  }
+  const n = mode === 'postings' ? data.postings.length : data.pairs.length
+  $('#prev').disabled = n === 0; $('#next').disabled = n === 0; $('#next-unlabeled').disabled = n === 0
+}
+
+function render() {
+  if (!data) return
+  renderHeader()
+  if (mode === 'postings') renderPosting(); else renderCase()
+}
+
+/* ---------- Posting mode ---------- */
+
+function renderPosting() {
+  const p = data.postings[postingIdx]
+  if (!p) {
+    $('#root').innerHTML = `<div class="empty">No postings yet. Import some with <code>npm run import-postings -- &lt;folder&gt;</code>, then reload.</div>`
+    return
+  }
+  const l = p.labels || { yearsRequired: null, hardGates: [], keyRequirements: [] }
+  $('#root').innerHTML = `
+  <main>
+    <section class="pane">
+      <h2>Posting <span class="pill ${p.labels ? 'done' : ''}">${p.labels ? 'labeled' : 'unlabeled'}</span></h2>
+      <div class="legend"><span><mark class="years">years</mark></span><span><mark class="gate">gate words</mark></span><span><mark class="word">requirement words</mark></span><span>${esc(p.sourceNote)}</span></div>
+      <div class="selbar" id="selbar"><span class="hint">Selection:</span><button id="sel-req">Add as key requirement</button><button id="sel-gate">Add as hard gate</button></div>
+      <div class="doc" id="doc">${highlight(p.postingText)}</div>
+    </section>
+    <section class="pane">
+      <h2>Posting labels: ${esc(p.id)}</h2>
+      <div class="field">
+        <label for="years">yearsRequired</label>
+        <div class="row">
+          <input type="number" id="years" min="0" max="40" step="1" style="width:90px" value="${l.yearsRequired ?? ''}" ${l.yearsRequired === null && p.labels ? 'disabled' : ''}>
+          <label><input type="checkbox" id="years-null" ${l.yearsRequired === null && p.labels ? 'checked' : ''}> Not stated (null)</label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">hardGates</div>
+        <div id="gates"></div>
+        <button id="add-gate">+ Add hard gate</button>
+        <div class="hint">Disqualifiers only. Leave empty if none. See LABELING.md.</div>
+      </div>
+      <div class="field">
+        <div class="label">keyRequirements <span class="hint" id="req-count"></span></div>
+        <div id="reqs"></div>
+        <button id="add-req">+ Add key requirement</button>
+        <div class="hint">3 to 6 that matter most. Click the toggle to switch required / preferred.</div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="save">Save <kbd>Ctrl+S</kbd></button>
+        <button id="skip">Skip</button>
+        <span class="status" id="status"></span>
+      </div>
+    </section>
+  </main>`
+
+  const gates = l.hardGates.slice()
+  const reqs = l.keyRequirements.map((r) => ({ ...r }))
+
+  const drawGates = () => {
+    $('#gates').innerHTML = gates.map((g, i) => `<div class="row"><input type="text" data-gate="${i}" value="${esc(g)}" placeholder="e.g. US work authorization, no sponsorship"><button data-del-gate="${i}" title="Remove">×</button></div>`).join('')
+  }
+  const drawReqs = () => {
+    $('#reqs').innerHTML = reqs.map((r, i) => `<div class="row"><input type="text" data-req="${i}" value="${esc(r.text)}" placeholder="Short paraphrase"><button class="toggle ${r.priority}" data-toggle="${i}">${r.priority}</button><button data-del-req="${i}" title="Remove">×</button></div>`).join('')
+    const n = reqs.length
+    $('#req-count').textContent = `(${n} of 3 to 6)`
+    $('#req-count').style.color = n >= 3 && n <= 6 ? '' : 'var(--bad)'
+  }
+  drawGates(); drawReqs()
+
+  // Scoped to this render's <main>, which is replaced on every navigation, so handlers never accumulate.
+  const pane = $('#root main')
+  pane.addEventListener('input', (e) => {
+    dirty = true
+    const t = e.target
+    if (t.dataset.gate !== undefined) gates[+t.dataset.gate] = t.value
+    if (t.dataset.req !== undefined) reqs[+t.dataset.req].text = t.value
+  })
+  pane.addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (!t) return
+    if (t.dataset.delGate !== undefined) { gates.splice(+t.dataset.delGate, 1); dirty = true; drawGates() }
+    if (t.dataset.delReq !== undefined) { reqs.splice(+t.dataset.delReq, 1); dirty = true; drawReqs() }
+    if (t.dataset.toggle !== undefined) { const r = reqs[+t.dataset.toggle]; r.priority = r.priority === 'required' ? 'preferred' : 'required'; dirty = true; drawReqs() }
+  })
+  $('#years-null').addEventListener('change', (e) => { $('#years').disabled = e.target.checked; dirty = true })
+  $('#add-gate').onclick = () => { gates.push(''); drawGates(); $(`[data-gate="${gates.length - 1}"]`).focus() }
+  $('#add-req').onclick = () => { reqs.push({ text: '', priority: 'required' }); drawReqs(); $(`[data-req="${reqs.length - 1}"]`).focus() }
+
+  const selText = () => (window.getSelection() || '').toString().replace(/\s+/g, ' ').trim().replace(/^([-*•]|\d+[.)])\s+/, '')
+  // Default priority from the nearest heading above the selection ("Nice to have", "Preferred", ...).
+  const priorityFor = (t) => {
+    if (/prefer|nice to have|bonus|\bplus\b/i.test(t)) return 'preferred'
+    const at = p.postingText.indexOf(t)
+    if (at < 0) return 'required'
+    const heading = p.postingText.slice(0, at).split('\n').reverse().find((ln) => /^#{1,6}\s|:\s*$/.test(ln.trim()))
+    return heading && /prefer|nice to have|bonus|plus/i.test(heading) ? 'preferred' : 'required'
+  }
+  document.onselectionchange = () => {
+    const s = window.getSelection()
+    const inDoc = s && s.rangeCount && $('#doc') && $('#doc').contains(s.anchorNode)
+    $('#selbar') && $('#selbar').classList.toggle('show', !!(inDoc && selText()))
+  }
+  $('#sel-req').onclick = () => { const t = selText(); if (t) { reqs.push({ text: t, priority: priorityFor(t) }); dirty = true; drawReqs() } }
+  $('#sel-gate').onclick = () => { const t = selText(); if (t) { gates.push(t); dirty = true; drawGates() } }
+
+  $('#skip').onclick = () => go(() => { postingIdx = (postingIdx + 1) % data.postings.length })
+  $('#save').onclick = async () => {
+    const yearsNull = $('#years-null').checked
+    const yearsRaw = $('#years').value.trim()
+    if (!yearsNull && yearsRaw === '') return setStatus('Enter yearsRequired, or tick "Not stated".', 'bad')
+    const labels = {
+      yearsRequired: yearsNull ? null : Number(yearsRaw),
+      hardGates: gates.map((g) => g.trim()).filter(Boolean),
+      keyRequirements: reqs.map((r) => ({ text: r.text.trim(), priority: r.priority })).filter((r) => r.text),
+    }
+    const r = await api('PUT', `/api/postings/${encodeURIComponent(p.id)}`, { labels })
+    if (!r.ok) return setStatus((r.json.problems || ['Save failed']).join('\n'), 'bad')
+    data.postings[postingIdx] = r.json
+    dirty = false
+    render()
+    setStatus('Saved.', 'ok')
+  }
+}
+
+/* ---------- Case mode ---------- */
+
+function renderCase() {
+  const c = data.pairs[caseIdx]
+  if (!c) {
+    $('#root').innerHTML = `<div class="empty">No cases yet. Import postings (one case is created per persona), then reload.</div>`
+    return
+  }
+  const p = data.postings.find((x) => x.id === c.postingId)
+  const persona = data.personas.find((x) => x.id === c.personaId)
+  const l = c.labels || { recommendation: null, scoreRange: [null, null], topGap: '', notes: '' }
+  const scoreOpts = (sel) => '<option value="">-</option>' + Array.from({ length: 10 }, (_, i) => `<option ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')
+  const pl = p.labels
+  $('#root').innerHTML = `
+  <main class="cases">
+    <section class="pane">
+      <h2>Posting: ${esc(p.id)}</h2>
+      ${pl ? `<div class="summary"><strong>Posting labels.</strong> Years: ${pl.yearsRequired ?? 'not stated'}. Gates: ${pl.hardGates.length ? esc(pl.hardGates.join('; ')) : 'none'}.<ul>${pl.keyRequirements.map((r) => `<li>${esc(r.text)} <span class="pill">${r.priority}</span></li>`).join('')}</ul></div>` : '<div class="summary">This posting is not labeled yet. Labeling postings first makes cases easier.</div>'}
+      <div class="doc">${highlight(p.postingText)}</div>
+    </section>
+    <section class="pane">
+      <h2>Persona
+        <select id="persona" aria-label="Persona">${data.personas.map((x) => `<option value="${esc(x.id)}" ${x.id === persona.id ? 'selected' : ''}>${esc(x.id)}</option>`).join('')}</select>
+      </h2>
+      <div class="doc">${esc(persona.text)}</div>
+    </section>
+    <section class="pane">
+      <h2>Case labels <span class="pill ${c.labels ? 'done' : ''}">${c.labels ? 'labeled' : 'unlabeled'}</span></h2>
+      <div class="field">
+        <div class="label">recommendation</div>
+        <div class="recs">
+          <button data-rec="apply" class="apply">Apply <kbd>1</kbd></button>
+          <button data-rec="stretch" class="stretch">Stretch <kbd>2</kbd></button>
+          <button data-rec="skip" class="skip">Skip <kbd>3</kbd></button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">scoreRange (1 to 10)</div>
+        <div class="row"><select id="lo" aria-label="Low">${scoreOpts(l.scoreRange[0])}</select> to <select id="hi" aria-label="High">${scoreOpts(l.scoreRange[1])}</select></div>
+      </div>
+      <div class="field">
+        <label for="gap">topGap</label>
+        <input type="text" id="gap" style="width:100%" value="${esc(l.topGap ?? '')}" ${c.labels && l.topGap === null ? 'disabled' : ''} placeholder="Single most important gap">
+        <label class="hint"><input type="checkbox" id="gap-null" ${c.labels && l.topGap === null ? 'checked' : ''}> No meaningful gap (null)</label>
+      </div>
+      <div class="field">
+        <label for="notes">notes</label>
+        <textarea id="notes">${esc(l.notes)}</textarea>
+      </div>
+      <div class="actions">
+        <button class="primary" id="save">Save <kbd>Ctrl+S</kbd></button>
+        <button id="skip">Skip</button>
+        <span class="status" id="status"></span>
+      </div>
+    </section>
+  </main>`
+
+  let rec = l.recommendation
+  const drawRec = () => document.querySelectorAll('[data-rec]').forEach((b) => b.classList.toggle('on', b.dataset.rec === rec))
+  drawRec()
+  window.setRec = (r) => { rec = r; dirty = true; drawRec() }
+  document.querySelectorAll('[data-rec]').forEach((b) => (b.onclick = () => window.setRec(b.dataset.rec)))
+  for (const id of ['lo', 'hi', 'gap', 'notes']) $('#' + id).addEventListener('input', () => (dirty = true))
+  $('#gap-null').addEventListener('change', (e) => { $('#gap').disabled = e.target.checked; dirty = true })
+  $('#persona').onchange = (e) => {
+    const target = data.pairs.findIndex((x) => x.postingId === c.postingId && x.personaId === e.target.value)
+    if (target < 0) return
+    if (!confirmLeave()) { e.target.value = c.personaId; return }
+    caseIdx = target; dirty = false; remember(); render()
+  }
+  $('#skip').onclick = () => go(() => { caseIdx = (caseIdx + 1) % data.pairs.length })
+  $('#save').onclick = async () => {
+    const lo = $('#lo').value, hi = $('#hi').value
+    if (!rec) return setStatus('Pick a recommendation (1, 2, or 3).', 'bad')
+    if (!lo || !hi) return setStatus('Pick both ends of the score range.', 'bad')
+    const gapNull = $('#gap-null').checked
+    const gap = $('#gap').value.trim()
+    if (!gapNull && !gap) return setStatus('Enter the top gap, or tick "No meaningful gap".', 'bad')
+    const labels = { recommendation: rec, scoreRange: [Number(lo), Number(hi)], topGap: gapNull ? null : gap, notes: $('#notes').value }
+    const r = await api('PUT', `/api/cases/${encodeURIComponent(c.postingId)}/${encodeURIComponent(c.personaId)}`, { labels })
+    if (!r.ok) return setStatus((r.json.problems || ['Save failed']).join('\n'), 'bad')
+    data.pairs[caseIdx].labels = r.json.labels
+    dirty = false
+    render()
+    setStatus('Saved.', 'ok')
+  }
+}
+
+/* ---------- Navigation and keys ---------- */
+
+function list() { return mode === 'postings' ? data.postings : data.pairs }
+function idx() { return mode === 'postings' ? postingIdx : caseIdx }
+function setIdx(i) { if (mode === 'postings') postingIdx = i; else caseIdx = i }
+
+$('#tab-postings').onclick = () => go(() => { mode = 'postings' })
+$('#tab-cases').onclick = () => go(() => { mode = 'cases' })
+$('#prev').onclick = () => go(() => setIdx((idx() - 1 + list().length) % list().length))
+$('#next').onclick = () => go(() => setIdx((idx() + 1) % list().length))
+$('#jump').onchange = (e) => { const i = +e.target.value; if (!confirmLeave()) { e.target.value = String(idx()); return } setIdx(i); dirty = false; remember(); render() }
+$('#next-unlabeled').onclick = () => go(() => {
+  const items = list(), n = items.length
+  for (let k = 1; k <= n; k++) { const i = (idx() + k) % n; if (!items[i].labels) { setIdx(i); return } }
+  alert('Everything here is labeled.')
+})
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#save') && $('#save').click(); return }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)
+  if (mode === 'cases' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const r = { '1': 'apply', '2': 'stretch', '3': 'skip' }[e.key]
+    if (r && window.setRec) { e.preventDefault(); window.setRec(r) }
+  }
+})
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = '' } })
+
+reload().then((ok) => ok && render())
+</script>
+</body>
+</html>
