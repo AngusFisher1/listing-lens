@@ -2,5 +2,30 @@
   "id": "veeva-tpm-ai-qualitydocs",
   "postingText": "# Product Manager - Veeva QualityDocs & Training (AI)\n\nCompany: veeva\nLocation: Massachusetts - Boston\n\nVeeva Systems is a mission-driven organization and pioneer in industry cloud, helping life sciences companies bring therapies to patients faster. As one of the fastest-growing SaaS companies in history, we surpassed $3B in revenue in our last fiscal year with extensive growth potential ahead.\n\nAt the heart of Veeva are our values: Do the Right Thing, Customer Success, Employee Success, and Speed. We're not just any public company – we made history in 2021 by becoming a public benefit corporation (PBC), legally bound to balancing the interests of customers, employees, society, and investors.\n\nAs a Work Anywhere company, we support your flexibility to work from home or in the office, so you can thrive in your ideal environment.\n\nJoin us in transforming the life sciences industry, committed to making a positive impact on its customers, employees, and communities.\n\nThe Role\nWe are seeking an experienced technical product manager to design and deliver high-value AI Agent solutions for industry leading Veeva QualityDocs and Veeva Training products. Veeva QualityDocs is a regulated quality content management solution that manages content throughout its entire lifecycle. Veeva Training is a learning management system (LMS) designed to ensure training compliance, qualification and job readiness. In this role, you will be an expert in the use of AI to design and build AI agents that automate Veeva QualityDocs and Veeva Training processes.\n\nWhat You'll Do\n- Hands-on design and development of AI product features for Veeva QualityDocs and Training\n\n- Design and deliver production AI Agent applications including data flow, orchestration, and prompts\n\n- Work with engineering and UX to automate key business processes using AI\n\n- Assist with AI Agent evaluations\n\n- Present feature capabilities and value to internal and external stakeholders\n\nRequirements\n- 5+ years of enterprise SaaS product management, engineering, or technical consulting experience, with at least 2+ years focused on AI/ML applications\n\n- Experience with data flow design, algorithm selection, and model integration\n\n- Coding skills in Python and hands-on experience with AI Frameworks and APIs\n\n- Strong understanding of AI/ML concepts, LLMs, and prompt engineering\n\n- Strong collaboration skills for working with engineering, UX design, and application product management teams\n\n- Excellent communication skills to work with non-technical stakeholders\n\n- Ability to work independently in a fast-paced environment with little direct supervision\n\n- Must be based in or within one hour of the Eastern Time zone\n\n- Must be able to travel 20%\n\nNice to Have\n- Experience in a data scientist, machine learning, or data engineering role\n\n- Experience in Life Sciences\n\n- Experience building products on application development platforms\n\n- Experience building software for regulated industries\n\n- Experience interacting with customers and internal teams remotely and across geographies\n\nCompensation\n- Base pay: $75,000 - $165,000\n\n- The salary range listed here has been provided to comply with local regulations and represents a potential base salary range for this role. Please note that actual salaries may vary within the range above or below, depending on experience and location. We look at compensation for each individual and base our offer on your unique qualifications, experience, and expected contributions. This position may also be eligible for other types of compensation in addition to base salary, such as variable bonus and/or stock bonus.\n\n#LI-Remote\n#LI-MidSenior\n\nVeeva’s headquarters is located in the San Francisco Bay Area with offices in more than 15 countries around the world.",
   "sourceNote": "Imported from veeva-tpm-ai-qualitydocs.md on 2026-11-16",
-  "labels": null
+  "labels": {
+    "yearsRequired": 5,
+    "hardGates": [],
+    "keyRequirements": [
+      {
+        "text": "2+ years focused on AI/ML applications",
+        "priority": "required"
+      },
+      {
+        "text": "Experience with data flow design, algorithm selection, and model integration",
+        "priority": "required"
+      },
+      {
+        "text": "Python coding and hands-on work with AI frameworks and APIs",
+        "priority": "required"
+      },
+      {
+        "text": "Experience in a data scientist, machine learning, or data engineering role",
+        "priority": "preferred"
+      },
+      {
+        "text": "Experience building products on application development platforms",
+        "priority": "preferred"
+      }
+    ]
+  }
 }
