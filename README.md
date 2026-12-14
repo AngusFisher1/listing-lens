@@ -234,3 +234,7 @@ TSV and CSV columns are defined by `EXPORT_COLUMNS` in [`src/types.ts`](src/type
 | `vite.config.ts` | `sidepanel.html`, `options.html`, assets | React apps; Inter is bundled locally |
 | `vite.sw.config.ts` | `service-worker.js` | ESM, no code splitting |
 | `vite.extract.config.ts` | `extract-bundle.js` | IIFE that sets `window.__llExtract` |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
