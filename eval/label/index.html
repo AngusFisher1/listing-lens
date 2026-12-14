@@ -5,81 +5,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Listing Lens Labeling</title>
 <style>
+  @font-face { font-family: 'Inter Variable'; src: url('/fonts/inter.woff2') format('woff2-variations'), url('/fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
   :root {
-    --bg: #ffffff; --panel: #f6f7f9; --border: #dfe2e7; --text: #1b1f24; --muted: #667085;
-    --accent: #2563eb; --accent-text: #fff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
-    --mark-years: #fde68a; --mark-gate: #fecaca; --mark-word: #dbeafe;
+    --font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bg: #f8f7f4; --surface: #ffffff; --surface-2: #f2f0ec; --surface-3: #e9e6e0;
+    --border: #e6e3dd; --border-strong: #d4d0c8; --text: #1b1a17; --text-2: #55514b; --muted: #8b867e;
+    --accent: #4f46e5; --accent-hover: #4338ca; --accent-soft: #eef0ff; --accent-text: #fff; --accent-ink: #3730a3;
+    --ok: #047857; --ok-mid: #10b981; --ok-soft: #e6f6ee; --warn: #b45309; --warn-mid: #f59e0b; --warn-soft: #fdf3e2;
+    --bad: #be123c; --bad-mid: #f43f5e; --bad-soft: #fde8ec;
+    --mark-years: #fde68a; --mark-gate: #fecdd3; --mark-word: #dfe3ff;
+    --shadow-sm: 0 1px 2px rgba(27,26,23,.06); --shadow: 0 1px 2px rgba(27,26,23,.05), 0 4px 14px -6px rgba(27,26,23,.12);
+    --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+    --brand-a: #6366f1; --brand-b: #a855f7;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #16181d; --panel: #1f2229; --border: #343842; --text: #e7e9ee; --muted: #9aa3b2;
-      --accent: #4f8cff; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
-      --mark-years: #6b5310; --mark-gate: #6b1f1f; --mark-word: #1e3a6b; }
+    :root {
+      --bg: #111113; --surface: #19191d; --surface-2: #222228; --surface-3: #2c2c33;
+      --border: #2a2a31; --border-strong: #3a3a43; --text: #f1f0ed; --text-2: #b3afa8; --muted: #7f7a73;
+      --accent: #8b8dff; --accent-hover: #a5a7ff; --accent-soft: rgba(139,141,255,.13); --accent-text: #0e0e24; --accent-ink: #c7c8ff;
+      --ok: #4ade80; --ok-soft: rgba(52,211,153,.12); --warn: #fbbf24; --warn-soft: rgba(251,191,36,.12); --bad: #fb7185; --bad-soft: rgba(251,113,133,.12);
+      --mark-years: rgba(251,191,36,.28); --mark-gate: rgba(251,113,133,.28); --mark-word: rgba(139,141,255,.24);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px -8px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 2; }
-  header h1 { font-size: 15px; margin: 0 12px 0 0; }
-  .tabs button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  .progress { color: var(--muted); margin-left: 4px; }
-  .spacer { flex: 1; }
+  body { margin: 0; font: 13.5px/1.55 var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
   button, select, input, textarea { font: inherit; color: inherit; }
-  button { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  button:disabled { opacity: .5; cursor: default; }
-  select, input[type=text], input[type=number], textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
-  textarea { width: 100%; min-height: 70px; resize: vertical; }
-  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0; height: calc(100vh - 50px); }
-  main.cases { grid-template-columns: 1fr 1fr 360px; }
-  .pane { overflow: auto; padding: 16px; border-right: 1px solid var(--border); }
-  .pane:last-child { border-right: none; }
-  .pane h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
-  .doc { white-space: pre-wrap; word-wrap: break-word; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  mark { border-radius: 3px; padding: 0 2px; color: inherit; }
-  mark.years { background: var(--mark-years); }
+  :focus-visible { outline: none; box-shadow: var(--ring); }
+
+  /* Header */
+  header { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; height: 56px; min-width: 0; padding: 0 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); }
+  .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 680; letter-spacing: -.02em; margin-right: 6px; }
+  .brand small { font-weight: 560; color: var(--muted); letter-spacing: 0; }
+  .tabs { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+  .tabs button { height: 28px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--text-2); font-weight: 580; cursor: pointer; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+  .progress-track { width: 120px; height: 6px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
+  .progress-track span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--brand-a), var(--brand-b)); transition: width .3s; }
+  .progress { color: var(--text-2); font-size: 12.5px; font-variant-numeric: tabular-nums; font-weight: 560; }
+  .spacer { flex: 1; }
+  #jump { height: 32px; width: 260px; min-width: 120px; flex-shrink: 1; }
+  @media (max-width: 1180px) { .progress-track, .brand small { display: none; } .progress-wrap { min-width: 0; } }
+  @media (max-width: 980px) { #prev, #next { display: none; } .brand { font-size: 0; gap: 0; } }
+
+  /* Buttons and fields */
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; font-weight: 560; transition: background .15s, border-color .15s; white-space: nowrap; }
+  button:hover:not(:disabled) { background: var(--surface-2); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button:disabled { opacity: .45; cursor: default; }
+  select, input[type=text], input[type=number], textarea { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 10px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input[type=text], input[type=number], select { height: 34px; }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: var(--ring); }
+  textarea { width: 100%; min-height: 76px; resize: vertical; }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
+
+  /* Layout */
+  main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr); height: calc(100vh - 56px); }
+  main.cases { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 380px; }
+  .pane { overflow: auto; padding: 18px 20px; border-right: 1px solid var(--border); }
+  .pane:last-child { border-right: none; background: var(--surface); }
+  .pane h2 { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+  .pane h2 select { text-transform: none; letter-spacing: 0; font-weight: 560; color: var(--text); }
+  .doc { white-space: pre-wrap; word-wrap: break-word; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; line-height: 1.65; box-shadow: var(--shadow-sm); max-width: 760px; }
+  mark { border-radius: 4px; padding: 0 3px; color: inherit; }
+  mark.years { background: var(--mark-years); font-weight: 600; }
   mark.gate { background: var(--mark-gate); }
   mark.word { background: var(--mark-word); }
-  .legend { display: flex; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
-  .field { margin-bottom: 16px; }
-  .field > label, .field > .label { display: block; font-weight: 600; margin-bottom: 4px; }
-  .hint { color: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* Form */
+  .field { margin-bottom: 20px; }
+  .field > label, .field > .label { display: block; font-weight: 640; margin-bottom: 6px; letter-spacing: -.01em; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
   .row input[type=text] { flex: 1; min-width: 0; }
-  .toggle.required { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
-  .toggle.preferred { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
-  .recs { display: flex; gap: 6px; }
-  .recs button { flex: 1; padding: 8px; }
-  .recs button.on.apply { background: var(--ok); color: #fff; border-color: var(--ok); }
-  .recs button.on.stretch { background: var(--warn); color: #fff; border-color: var(--warn); }
-  .recs button.on.skip { background: var(--bad); color: #fff; border-color: var(--bad); }
-  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--border); }
-  .status { font-size: 13px; }
+  .row > button:last-child { width: 32px; padding: 0; color: var(--muted); box-shadow: none; border-color: transparent; background: transparent; }
+  .row > button:last-child:hover { color: var(--bad); background: var(--bad-soft); }
+  .toggle { min-width: 86px; box-shadow: none; font-size: 12px; font-weight: 650; }
+  .toggle.required { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+  .toggle.preferred { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+  .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .recs button { height: 40px; font-weight: 640; }
+  .recs button.on.apply { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .recs button.on.stretch { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .recs button.on.skip { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; bottom: -18px; background: var(--surface); padding: 14px 0 18px; margin-bottom: -18px; border-top: 1px solid var(--border); }
+  .status { font-size: 13px; font-weight: 560; }
   .status.ok { color: var(--ok); } .status.bad { color: var(--bad); white-space: pre-wrap; }
-  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); }
-  .pill.done { color: var(--ok); border-color: var(--ok); }
-  .selbar { display: none; gap: 6px; margin-bottom: 8px; }
+  .pill { display: inline-flex; align-items: center; height: 20px; font-size: 11px; font-weight: 650; letter-spacing: 0; text-transform: none; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .pill.done { color: var(--ok); background: var(--ok-soft); }
+
+  /* Stays visible while the posting scrolls, so selection buttons are always in reach. */
+  .pane-head { position: sticky; top: -18px; z-index: 2; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); margin: -18px -20px 12px; padding: 18px 20px 10px; border-bottom: 1px solid var(--border); }
+  .selbar { display: none; gap: 6px; align-items: center; margin-top: 2px; }
   .selbar.show { display: flex; }
-  .summary { font-size: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
-  .summary ul { margin: 4px 0 0; padding-left: 18px; }
-  .problems { margin: 24px; padding: 16px; border: 1px solid var(--bad); border-radius: 8px; color: var(--bad); white-space: pre-wrap; }
-  .empty { margin: 24px; color: var(--muted); }
-  kbd { font-size: 11px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+  .selbar button { height: 30px; background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; box-shadow: none; }
+  .selbar button:hover:not(:disabled) { background: var(--accent); color: var(--accent-text); }
+  .summary { font-size: 12.5px; background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; max-width: 760px; }
+  .summary ul { margin: 6px 0 0; padding-left: 18px; }
+  .problems { margin: 24px; padding: 16px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); white-space: pre-wrap; }
+  .empty { margin: 48px auto; max-width: 460px; text-align: center; color: var(--text-2); }
+  kbd { font-family: var(--font); font-size: 10.5px; font-weight: 650; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--muted); background: var(--surface); }
+  button.primary kbd, .recs button.on kbd { background: transparent; color: inherit; border-color: currentColor; opacity: .7; }
   @media (max-width: 900px) { main, main.cases { grid-template-columns: 1fr; height: auto; } .pane { border-right: none; border-bottom: 1px solid var(--border); } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Listing Lens labeling</h1>
+  <span class="brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="24" height="24" rx="7" fill="url(#lg)"/><circle cx="10.5" cy="10.5" r="4.6" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M14 14l4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8.4 10.6l1.5 1.5 2.7-2.9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Listing Lens <small>Labeling</small>
+  </span>
   <div class="tabs">
     <button id="tab-postings">Postings</button>
     <button id="tab-cases">Cases</button>
   </div>
-  <span class="progress" id="progress"></span>
+  <div class="progress-wrap">
+    <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+    <span class="progress" id="progress"></span>
+  </div>
   <span class="spacer"></span>
   <select id="jump" aria-label="Jump to item"></select>
   <button id="prev" title="Previous">&larr; Prev</button>
   <button id="next" title="Next">Next &rarr;</button>
-  <button id="next-unlabeled">Next unlabeled</button>
+  <button id="next-unlabeled" class="primary">Next unlabeled</button>
 </header>
 <div id="root"></div>
 
@@ -160,11 +214,13 @@ function renderHeader() {
   if (mode === 'postings') {
     const done = data.postings.filter((p) => p.labels).length
     $('#progress').textContent = `${done} / ${data.postings.length} postings labeled`
+    $('#progress-bar').style.width = `${data.postings.length ? (done / data.postings.length) * 100 : 0}%`
     jump.innerHTML = data.postings.map((p, i) => `<option value="${i}">${p.labels ? '✓' : '·'} ${esc(p.id)}</option>`).join('')
     jump.value = String(postingIdx)
   } else {
     const done = data.pairs.filter((c) => c.labels).length
     $('#progress').textContent = `${done} / ${data.pairs.length} cases labeled`
+    $('#progress-bar').style.width = `${data.pairs.length ? (done / data.pairs.length) * 100 : 0}%`
     jump.innerHTML = data.pairs.map((c, i) => `<option value="${i}">${c.labels ? '✓' : '·'} ${esc(c.postingId)} / ${esc(c.personaId)}</option>`).join('')
     jump.value = String(caseIdx)
   }
@@ -190,9 +246,11 @@ function renderPosting() {
   $('#root').innerHTML = `
   <main>
     <section class="pane">
-      <h2>Posting <span class="pill ${p.labels ? 'done' : ''}">${p.labels ? 'labeled' : 'unlabeled'}</span></h2>
-      <div class="legend"><span><mark class="years">years</mark></span><span><mark class="gate">gate words</mark></span><span><mark class="word">requirement words</mark></span><span>${esc(p.sourceNote)}</span></div>
-      <div class="selbar" id="selbar"><span class="hint">Selection:</span><button id="sel-req">Add as key requirement</button><button id="sel-gate">Add as hard gate</button></div>
+      <div class="pane-head">
+        <h2>Posting <span class="pill ${p.labels ? 'done' : ''}">${p.labels ? 'labeled' : 'unlabeled'}</span></h2>
+        <div class="legend"><span><mark class="years">years</mark></span><span><mark class="gate">gate words</mark></span><span><mark class="word">requirement words</mark></span><span>${esc(p.sourceNote)}</span></div>
+        <div class="selbar" id="selbar"><span class="hint">Selection:</span><button id="sel-req">Add as key requirement</button><button id="sel-gate">Add as hard gate</button></div>
+      </div>
       <div class="doc" id="doc">${highlight(p.postingText)}</div>
     </section>
     <section class="pane">

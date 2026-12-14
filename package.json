@@ -10,11 +10,14 @@
     "analyze-one": "tsx scripts/analyze-one.ts",
     "postbuild": "tsx scripts/check-bundle.ts",
     "label": "tsx scripts/label.ts",
-    "import-postings": "tsx scripts/import-postings.ts"
+    "import-postings": "tsx scripts/import-postings.ts",
+    "dev": "vite --port 5180 --strictPort"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
+    "@fontsource-variable/inter": "^5.3.2",
     "@mozilla/readability": "^0.5.0",
+    "lucide-react": "^1.91.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

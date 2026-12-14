@@ -1,172 +1,188 @@
-import React from 'react'
-import type { FitAnalysis, FitRequirement } from '../types'
+import React, { useState } from 'react'
+import {
+  AlertCircle, Briefcase, Check, ChevronRight, Clock, ExternalLink, Flag, Lock, MapPin, MessageCircleQuestion, Plus,
+  RotateCcw, ShieldAlert, Wallet, Wand2, X,
+} from 'lucide-react'
+import type { ExtractedListing, FitAnalysis, FitRequirement } from '../types'
+import { RecPill, ScoreRing, scoreBand } from '../ui/components'
 
 interface Props {
   analysis: FitAnalysis
+  listing: ExtractedListing
+  savedAt: string
   onReanalyze: () => void
-  onClearChat: () => void
+  onNew: () => void
 }
 
-export function AnalysisView({ analysis, onReanalyze, onClearChat }: Props) {
-  return (
-    <div className="analysis">
-      <AnalysisHeader analysis={analysis} onReanalyze={onReanalyze} onClearChat={onClearChat} />
-      <div className="analysis-summary">{analysis.summary}</div>
-      <RequirementsSection requirements={analysis.requirements} />
-      {analysis.hardGates && analysis.hardGates.length > 0 && (
-        <CollapsibleSection title="Hard gates" items={analysis.hardGates} accent="danger" />
-      )}
-      {analysis.tailoring_moves.length > 0 && (
-        <CollapsibleSection title="Tailoring moves" items={analysis.tailoring_moves} accent="accent" />
-      )}
-      {analysis.overclaim_risks.length > 0 && (
-        <CollapsibleSection title="Overclaim risks" items={analysis.overclaim_risks} accent="warn" />
-      )}
-      {analysis.red_flags.length > 0 && (
-        <CollapsibleSection title="Red flags" items={analysis.red_flags} accent="danger" />
-      )}
-      {analysis.questions_to_ask.length > 0 && (
-        <CollapsibleSection title="Questions to ask" items={analysis.questions_to_ask} accent="muted" />
-      )}
-    </div>
-  )
+const ARRANGEMENT: Record<FitAnalysis['work_arrangement'], string | null> = {
+  remote: 'Remote',
+  hybrid: 'Hybrid',
+  onsite: 'On-site',
+  unknown: null,
 }
 
-function AnalysisHeader({
-  analysis,
-  onReanalyze,
-  onClearChat,
-}: {
-  analysis: FitAnalysis
-  onReanalyze: () => void
-  onClearChat: () => void
-}) {
+export function AnalysisView({ analysis, listing, savedAt, onReanalyze, onNew }: Props) {
+  const a = analysis
+  const arrangement = ARRANGEMENT[a.work_arrangement]
   return (
-    <div className="analysis-header">
-      <div className="analysis-title-row">
-        <div className="analysis-role">
-          <span className="analysis-role-title">{analysis.role_title}</span>
-          <span className="analysis-company">{analysis.company}</span>
+    <article className="report">
+      <section className={`card verdict band-${scoreBand(a.fit_score)} rise`}>
+        <div className="verdict-top">
+          <ScoreRing score={a.fit_score} size={72} />
+          <div className="verdict-text">
+            <RecPill rec={a.recommendation} />
+            <h1 className="role">{a.role_title}</h1>
+            <div className="company">{a.company}</div>
+          </div>
         </div>
-        <div className="analysis-badges">
-          <ScoreBadge score={analysis.fit_score} />
-          <RecommendationBadge rec={analysis.recommendation} />
+        <div className="meta-chips">
+          {a.location && <span className="chip"><MapPin size={12} />{a.location}</span>}
+          {arrangement && <span className="chip"><Briefcase size={12} />{arrangement}</span>}
+          {a.compensation && <span className="chip"><Wallet size={12} />{a.compensation}</span>}
+          {a.seniority && <span className="chip">{a.seniority}</span>}
+          {typeof a.yearsRequired === 'number' && <span className="chip"><Clock size={12} />{a.yearsRequired}+ years</span>}
+        </div>
+        <Summary text={a.summary} />
+        <div className="verdict-actions">
+          {listing.url.startsWith('http') && (
+            <a className="btn btn-quiet btn-sm" href={listing.url} target="_blank" rel="noreferrer" title="Open the posting">
+              <ExternalLink size={13} /> Posting
+            </a>
+          )}
+          <button className="btn btn-quiet btn-sm" onClick={onReanalyze} title="Edit the posting text and run again">
+            <RotateCcw size={13} /> Re-analyze
+          </button>
+          <button className="btn btn-quiet btn-sm" onClick={onNew} title="Analyze another posting">
+            <Plus size={14} /> New
+          </button>
+        </div>
+      </section>
+
+      <RequirementsCard requirements={a.requirements} />
+
+      <div className="rise" style={{ animationDelay: '120ms', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {a.hardGates && a.hardGates.length > 0 && (
+          <Insight title="Hard gates" icon={<Lock size={15} />} tone="bad" items={a.hardGates} />
+        )}
+        <Insight title="Tailoring moves" icon={<Wand2 size={15} />} tone="accent" items={a.tailoring_moves} defaultOpen />
+        <Insight title="Overclaim risks" icon={<ShieldAlert size={15} />} tone="warn" items={a.overclaim_risks} />
+        <Insight title="Red flags" icon={<Flag size={15} />} tone="bad" items={a.red_flags} />
+        <Insight title="Questions to ask" icon={<MessageCircleQuestion size={15} />} tone="neutral" items={a.questions_to_ask} />
+      </div>
+      <div className="hint" style={{ textAlign: 'center' }}>
+        Analyzed {new Date(savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+      </div>
+    </article>
+  )
+}
+
+function Summary({ text }: { text: string }) {
+  const [open, setOpen] = useState(false)
+  const long = text.length > 320
+  return (
+    <div className="summary-wrap">
+      <p className={`summary${long && !open ? ' clamped' : ''}`}>{text}</p>
+      {long && (
+        <button className="link-btn" onClick={() => setOpen(!open)}>
+          {open ? 'Show less' : 'Show more'}
+        </button>
+      )}
+    </div>
+  )
+}
+
+type Status = FitRequirement['status']
+const STATUS: Record<Status, { label: string; seg: string; color: string; Icon: typeof Check }> = {
+  experience_gap: { label: 'Experience gap', seg: 'seg-gap', color: 'var(--bad-mid)', Icon: X },
+  resume_gap: { label: 'Not on resume', seg: 'seg-resume', color: 'var(--warn-mid)', Icon: AlertCircle },
+  strong_match: { label: 'Strong match', seg: 'seg-strong', color: 'var(--good-mid)', Icon: Check },
+}
+// Gaps first: they are what the candidate can act on.
+const ORDER: Status[] = ['experience_gap', 'resume_gap', 'strong_match']
+
+function RequirementsCard({ requirements }: { requirements: FitRequirement[] }) {
+  const [filter, setFilter] = useState<Status | null>(null)
+  const counts = Object.fromEntries(ORDER.map((s) => [s, requirements.filter((r) => r.status === s).length])) as Record<Status, number>
+  const sorted = [...requirements]
+    .sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status) || (x.priority === y.priority ? 0 : x.priority === 'required' ? -1 : 1))
+    .filter((r) => !filter || r.status === filter)
+
+  return (
+    <section className="card rise" style={{ animationDelay: '60ms' }}>
+      <div className="card-head">
+        <h3>Requirements</h3>
+        <span className="count">{counts.strong_match} of {requirements.length} matched</span>
+      </div>
+      <div className="match">
+        <div className="match-bar" role="img" aria-label={ORDER.map((s) => `${counts[s]} ${STATUS[s].label}`).join(', ')}>
+          {[...ORDER].reverse().map((s) =>
+            counts[s] > 0 ? <span key={s} className={STATUS[s].seg} style={{ flex: counts[s] }} /> : null,
+          )}
+        </div>
+        <div className="match-legend">
+          {ORDER.map((s) => (
+            <button
+              key={s}
+              className={`legend-btn${filter === s ? ' active' : ''}`}
+              onClick={() => setFilter(filter === s ? null : s)}
+              disabled={counts[s] === 0}
+              aria-pressed={filter === s}
+            >
+              <i style={{ background: STATUS[s].color }} />
+              {STATUS[s].label} <b>{counts[s]}</b>
+            </button>
+          ))}
         </div>
       </div>
-      <div className="analysis-meta">
-        {analysis.location && <span>{analysis.location}</span>}
-        <span className="meta-dot" />
-        <span className="work-arrangement">{analysis.work_arrangement}</span>
-        {analysis.compensation && (
-          <>
-            <span className="meta-dot" />
-            <span>{analysis.compensation}</span>
-          </>
-        )}
-        {analysis.seniority && (
-          <>
-            <span className="meta-dot" />
-            <span>{analysis.seniority}</span>
-          </>
-        )}
-        {typeof analysis.yearsRequired === 'number' && (
-          <>
-            <span className="meta-dot" />
-            <span>{analysis.yearsRequired}+ yrs required</span>
-          </>
-        )}
-      </div>
-      <div className="analysis-actions">
-        <button className="btn-ghost btn-sm" onClick={onReanalyze}>Re-analyze</button>
-        <button className="btn-ghost btn-sm" onClick={onClearChat}>Clear chat</button>
-      </div>
-    </div>
+      <ul className="req-list">
+        {sorted.map((r, i) => {
+          const { label, Icon } = STATUS[r.status]
+          return (
+            <li key={i} className={`req-item req-${r.status}`}>
+              <span className="req-icon"><Icon size={13} strokeWidth={3} /></span>
+              <div className="req-body">
+                <div className="req-text">
+                  {r.requirement}
+                  {r.priority === 'preferred' && <span className="req-tag">Preferred</span>}
+                </div>
+                <div className="req-status">{label}</div>
+                <div className="req-evidence">{r.evidence}</div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
-function ScoreBadge({ score }: { score: number }) {
-  const cls =
-    score >= 8 ? 'score-high' : score >= 5 ? 'score-mid' : 'score-low'
-  return <span className={`score-badge ${cls}`}>{score}/10</span>
-}
-
-function RecommendationBadge({ rec }: { rec: FitAnalysis['recommendation'] }) {
-  const labels = { apply: 'Apply', stretch: 'Stretch', skip: 'Skip' }
-  const cls = { apply: 'rec-apply', stretch: 'rec-stretch', skip: 'rec-skip' }
-  return <span className={`rec-badge ${cls[rec]}`}>{labels[rec]}</span>
-}
-
-function RequirementsSection({ requirements }: { requirements: FitRequirement[] }) {
-  const byStatus = {
-    strong_match: requirements.filter((r) => r.status === 'strong_match'),
-    resume_gap: requirements.filter((r) => r.status === 'resume_gap'),
-    experience_gap: requirements.filter((r) => r.status === 'experience_gap'),
-  }
-
-  const groups: Array<{ key: keyof typeof byStatus; label: string }> = [
-    { key: 'strong_match', label: 'Strong match' },
-    { key: 'resume_gap', label: 'Resume gap' },
-    { key: 'experience_gap', label: 'Experience gap' },
-  ]
-
-  return (
-    <details className="collapsible" open>
-      <summary className="collapsible-summary">
-        Requirements
-        <span className="req-counts">
-          <span className="req-count strong">{byStatus.strong_match.length}</span>
-          <span className="req-count warn">{byStatus.resume_gap.length}</span>
-          <span className="req-count danger">{byStatus.experience_gap.length}</span>
-        </span>
-      </summary>
-      <div className="collapsible-body reqs">
-        {groups.map(({ key, label }) =>
-          byStatus[key].length > 0 ? (
-            <div key={key} className={`req-group req-group-${key}`}>
-              <div className="req-group-header">{label} ({byStatus[key].length})</div>
-              {byStatus[key].map((req, i) => (
-                <RequirementCard key={i} req={req} />
-              ))}
-            </div>
-          ) : null,
-        )}
-      </div>
-    </details>
-  )
-}
-
-function RequirementCard({ req }: { req: FitRequirement }) {
-  return (
-    <div className={`req-card req-${req.status}`}>
-      <div className="req-top">
-        <span className="req-text">{req.requirement}</span>
-        <span className={`priority-badge ${req.priority}`}>{req.priority}</span>
-      </div>
-      <div className="req-evidence">{req.evidence}</div>
-    </div>
-  )
-}
-
-function CollapsibleSection({
+function Insight({
   title,
+  icon,
+  tone,
   items,
-  accent,
+  defaultOpen = false,
 }: {
   title: string
+  icon: React.ReactNode
+  tone: 'accent' | 'warn' | 'bad' | 'neutral'
   items: string[]
-  accent: 'accent' | 'warn' | 'danger' | 'muted'
+  defaultOpen?: boolean
 }) {
+  if (items.length === 0) return null
   return (
-    <details className="collapsible">
-      <summary className={`collapsible-summary collapsible-accent-${accent}`}>
-        {title}
-        <span className="collapsible-count">{items.length}</span>
+    <details className={`card insight tone-${tone}`} open={defaultOpen}>
+      <summary>
+        <span className="insight-icon">{icon}</span>
+        <span className="insight-title">{title}</span>
+        <span className="insight-count">{items.length}</span>
+        <ChevronRight className="chev" size={16} />
       </summary>
-      <ul className="collapsible-body collapsible-list">
+      <ol className="insight-list">
         {items.map((item, i) => (
           <li key={i}>{item}</li>
         ))}
-      </ul>
+      </ol>
     </details>
   )
 }

@@ -18,6 +18,7 @@ const { values } = parseArgs({
 const root = resolve(values.root!)
 const port = Number(values.port)
 const PAGE = fileURLToPath(new URL('../eval/label/index.html', import.meta.url))
+const FONT = fileURLToPath(new URL('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', import.meta.url))
 const MAX_BODY = 1_000_000
 
 function send(res: ServerResponse, status: number, body: unknown) {
@@ -90,6 +91,12 @@ const server = createServer(async (req, res) => {
         'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'",
       })
       res.end(readFileSync(PAGE, 'utf8'))
+      return
+    }
+    if (req.method === 'GET' && url.pathname === '/fonts/inter.woff2') {
+      if (!existsSync(FONT)) return send(res, 404, { problems: ['font not installed'] })
+      res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'max-age=86400' })
+      res.end(readFileSync(FONT))
       return
     }
     if (req.method === 'GET' && url.pathname === '/api/data') {

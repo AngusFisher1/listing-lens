@@ -82,7 +82,7 @@ export function useExtraction() {
     if (isRestricted(tabUrl)) {
       setState({
         phase: 'error',
-        message: "Can't extract from this page — navigate to a job listing first.",
+        message: "This page can't be read. Open a job posting in this tab first.",
         tabId,
         tabUrl,
       })

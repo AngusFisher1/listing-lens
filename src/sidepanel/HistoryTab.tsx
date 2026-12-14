@@ -1,164 +1,196 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import type { SavedSession } from '../types'
-import { deleteSession, loadAllSessions } from '../lib/storage'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Check, Copy, Download, History, Search, Sparkles, Trash2 } from 'lucide-react'
+import type { FitAnalysis, SavedSession } from '../types'
+import { deleteSession } from '../lib/storage'
 import { sessionToTsvRow, sessionsToCsv } from '../lib/export'
+import { RecPill, ScoreRing } from '../ui/components'
+
+type Filter = 'all' | FitAnalysis['recommendation']
 
 interface Props {
+  sessions: SavedSession[]
   onOpenSession: (session: SavedSession) => void
+  onGoAnalyze: () => void
 }
 
-export function HistoryTab({ onOpenSession }: Props) {
-  const [sessions, setSessions] = useState<SavedSession[]>([])
-  const [loading, setLoading] = useState(true)
-  const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [exportMsg, setExportMsg] = useState('')
-
-  const reload = useCallback(async () => {
-    const all = await loadAllSessions()
-    setSessions(all)
-    setLoading(false)
-  }, [])
+export function HistoryTab({ sessions, onOpenSession, onGoAnalyze }: Props) {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
+  const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
-    void reload()
-    const listener = () => void reload()
-    chrome.storage.onChanged.addListener(listener)
-    return () => chrome.storage.onChanged.removeListener(listener)
-  }, [reload])
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 1800)
+    return () => clearTimeout(id)
+  }, [toast])
 
-  const handleDelete = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation()
-    await deleteSession(id)
-    setSessions((prev) => prev.filter((s) => s.id !== id))
-  }
+  const counts = useMemo(() => {
+    const c = { all: sessions.length, apply: 0, stretch: 0, skip: 0 }
+    for (const s of sessions) c[s.analysis.recommendation]++
+    return c
+  }, [sessions])
 
-  const handleCopyRow = async (e: React.MouseEvent, session: SavedSession) => {
-    e.stopPropagation()
-    const tsv = sessionToTsvRow(session)
-    await navigator.clipboard.writeText(tsv)
-    setCopiedId(session.id)
-    setTimeout(() => setCopiedId(null), 1500)
-  }
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return sessions.filter((s) => {
+      if (filter !== 'all' && s.analysis.recommendation !== filter) return false
+      if (!q) return true
+      return [s.analysis.role_title, s.analysis.company, s.analysis.location ?? ''].join(' ').toLowerCase().includes(q)
+    })
+  }, [sessions, query, filter])
 
-  const handleExportCsv = () => {
-    if (sessions.length === 0) return
-    const csv = sessionsToCsv(sessions)
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const exportCsv = () => {
+    const blob = new Blob([sessionsToCsv(sessions)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
     a.download = `listing-lens-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(url)
-    setExportMsg(`Exported ${sessions.length} row${sessions.length === 1 ? '' : 's'}`)
-    setTimeout(() => setExportMsg(''), 2000)
-  }
-
-  if (loading) {
-    return (
-      <div className="loading" style={{ padding: 24 }}>
-        <span className="spinner" /> Loading…
-      </div>
-    )
+    setToast(`Exported ${sessions.length} row${sessions.length === 1 ? '' : 's'}`)
   }
 
   if (sessions.length === 0) {
     return (
-      <div className="empty-state">
-        <h2>No analyses yet</h2>
-        <p>Analyzed listings will appear here.</p>
+      <div className="page">
+        <div className="empty rise">
+          <div className="empty-icon"><History size={22} /></div>
+          <h2>No analyses yet</h2>
+          <p>Every posting you analyze is saved here, with its chat, so you can compare roles later.</p>
+          <button className="btn btn-primary" style={{ marginTop: 8 }} onClick={onGoAnalyze}>
+            <Sparkles size={15} /> Analyze a posting
+          </button>
+        </div>
       </div>
     )
   }
 
+  const FILTERS: Array<{ key: Filter; label: string; color?: string }> = [
+    { key: 'all', label: 'All' },
+    { key: 'apply', label: 'Apply', color: 'var(--good-mid)' },
+    { key: 'stretch', label: 'Stretch', color: 'var(--warn-mid)' },
+    { key: 'skip', label: 'Skip', color: 'var(--bad-mid)' },
+  ]
+
   return (
-    <div className="history-tab">
-      <div className="history-toolbar">
-        <span className="history-count">{sessions.length} saved</span>
-        <div className="history-toolbar-actions">
-          {exportMsg ? (
-            <span className="history-export-msg">{exportMsg}</span>
-          ) : (
-            <button className="btn-ghost btn-sm" onClick={handleExportCsv}>
-              Export CSV
-            </button>
-          )}
-        </div>
+    <div className="page">
+      <div className="history-tools rise">
+        <label className="search">
+          <Search size={15} />
+          <input className="input" placeholder="Search roles or companies" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <button className="btn btn-secondary" onClick={exportCsv} title="Export all as CSV">
+          <Download size={15} /> CSV
+        </button>
       </div>
-      <ul className="history-list">
-        {sessions.map((session) => (
-          <HistoryRow
-            key={session.id}
-            session={session}
-            copied={copiedId === session.id}
-            onOpen={() => onOpenSession(session)}
-            onCopyRow={(e) => void handleCopyRow(e, session)}
-            onDelete={(e) => void handleDelete(e, session.id)}
+      <div className="filters rise">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            className={`legend-btn${filter === f.key ? ' active' : ''}`}
+            onClick={() => setFilter(f.key)}
+            aria-pressed={filter === f.key}
+          >
+            {f.color && <i style={{ background: f.color }} />}
+            {f.label} <b>{counts[f.key]}</b>
+          </button>
+        ))}
+      </div>
+      <div className="recent-list">
+        {visible.map((s, i) => (
+          <SessionRow
+            key={s.id}
+            session={s}
+            onOpen={() => onOpenSession(s)}
+            onCopied={() => setToast('Row copied. Paste it into a spreadsheet.')}
+            style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}
           />
         ))}
-      </ul>
+        {visible.length === 0 && <div className="empty"><p>No analyses match.</p></div>}
+      </div>
+      {toast && (
+        <div className="toast" role="status">
+          <Check size={15} /> {toast}
+        </div>
+      )}
     </div>
   )
 }
 
-function HistoryRow({
+export function relativeDate(iso: string): string {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return `${days} days ago`
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+export function SessionRow({
   session,
-  copied,
   onOpen,
-  onCopyRow,
-  onDelete,
+  onCopied,
+  style,
 }: {
   session: SavedSession
-  copied: boolean
   onOpen: () => void
-  onCopyRow: (e: React.MouseEvent) => void
-  onDelete: (e: React.MouseEvent) => void
+  onCopied?: () => void
+  style?: React.CSSProperties
 }) {
-  const { analysis } = session
-  const score = analysis.fit_score
-  const scoreCls = score >= 8 ? 'score-high' : score >= 5 ? 'score-mid' : 'score-low'
-  const recCls = { apply: 'rec-apply', stretch: 'rec-stretch', skip: 'rec-skip' }[
-    analysis.recommendation
-  ]
-  const date = session.savedAt.slice(0, 10)
+  const [confirming, setConfirming] = useState(false)
+  const a = session.analysis
+  const manage = !!onCopied
+
+  const copy = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    await navigator.clipboard.writeText(sessionToTsvRow(session))
+    onCopied?.()
+  }
+
+  const del = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!confirming) {
+      setConfirming(true)
+      setTimeout(() => setConfirming(false), 3000)
+      return
+    }
+    await deleteSession(session.id)
+  }
 
   return (
-    <li className="history-row" onClick={onOpen} role="button" tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onOpen()}>
-      <div className="history-row-main">
-        <div className="history-row-title">{analysis.role_title}</div>
-        <div className="history-row-meta">
-          <span>{analysis.company}</span>
-          {analysis.location && (
-            <>
-              <span className="meta-dot" />
-              <span>{analysis.location}</span>
-            </>
-          )}
-          <span className="meta-dot" />
-          <span className="history-date">{date}</span>
+    <div
+      className="session-row rise"
+      style={style}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+    >
+      <ScoreRing score={a.fit_score} size={40} />
+      <div className="session-main">
+        <div className="session-title">{a.role_title}</div>
+        <div className="session-sub">
+          <span className="company">{a.company}</span>
+          <span className="dot" />
+          <span>{relativeDate(session.savedAt)}</span>
         </div>
       </div>
-      <div className="history-row-badges">
-        <span className={`score-badge ${scoreCls}`}>{score}/10</span>
-        <span className={`rec-badge ${recCls}`}>{analysis.recommendation}</span>
-      </div>
-      <div className="history-row-actions" onClick={(e) => e.stopPropagation()}>
-        <button
-          className="btn-ghost btn-sm history-action-btn"
-          title="Copy row as TSV"
-          onClick={onCopyRow}
-        >
-          {copied ? '✓' : 'Copy row'}
-        </button>
-        <button
-          className="btn-ghost btn-sm history-action-btn history-delete-btn"
-          title="Delete"
-          onClick={onDelete}
-        >
-          ✕
-        </button>
-      </div>
-    </li>
+      {manage ? (
+        <div className="session-actions" onClick={(e) => e.stopPropagation()}>
+          {confirming ? (
+            <button className="confirm-delete" onClick={del}>Delete?</button>
+          ) : (
+            <>
+              <button className="icon-btn sm" title="Copy as spreadsheet row" aria-label="Copy as spreadsheet row" onClick={copy}>
+                <Copy size={14} />
+              </button>
+              <button className="icon-btn sm danger" title="Delete" aria-label="Delete" onClick={del}>
+                <Trash2 size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+      {!confirming && <RecPill rec={a.recommendation} small />}
+    </div>
   )
 }

@@ -6,7 +6,7 @@ export function parseApiError(err: unknown): string {
     if (err.status === 429) {
       const retryAfter = (err.headers as Record<string, string>)?.['retry-after']
       return retryAfter
-        ? `Rate limited (429) — retry after ${retryAfter}s.`
+        ? `Rate limited (429). Retry after ${retryAfter}s.`
         : 'Rate limited (429). Wait a moment and try again.'
     }
     if (err.status === 529) return 'Anthropic API is overloaded (529). Try again in a moment.'

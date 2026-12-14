@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { ArrowUp, MessageSquareText, Sparkles, Square, Trash2 } from 'lucide-react'
 import type { AppSettings, ChatMessage, ExtractedListing, FitAnalysis } from '../types'
 import { streamChat } from '../core/chat'
 import { parseApiError } from '../core/errors'
 import { makeClient } from '../lib/client'
 import { renderMarkdown } from '../lib/markdown'
+import { LogoMark } from '../ui/components'
 
 interface Props {
   settings: AppSettings
@@ -13,8 +15,16 @@ interface Props {
   promptVersion: string
   chatHistory: ChatMessage[]
   onHistoryUpdate: (history: ChatMessage[]) => void
+  onClear: () => void
   disabledReason?: string
 }
+
+const SUGGESTIONS = [
+  'What is my biggest gap, and how do I address it?',
+  'Rewrite my three most relevant resume bullets for this role',
+  'Draft a short cover letter opening',
+  'What should I ask the recruiter first?',
+]
 
 export function ChatPanel({
   settings,
@@ -24,6 +34,7 @@ export function ChatPanel({
   promptVersion,
   chatHistory,
   onHistoryUpdate,
+  onClear,
   disabledReason,
 }: Props) {
   const [input, setInput] = useState('')
@@ -35,17 +46,32 @@ export function ChatPanel({
   const accRef = useRef('')
   const bottomRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const mounted = useRef(false)
 
+  // Follow new messages, but never on first render: opening a saved analysis must land on the verdict.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chatHistory.length, streamingContent])
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [chatHistory.length, pendingUserMsg, streamingContent])
 
-  const handleSubmit = async () => {
-    const text = input.trim()
+  useEffect(() => () => abortRef.current?.abort(), [])
+
+  const autosize = () => {
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`
+  }
+
+  const send = async (raw: string) => {
+    const text = raw.trim()
     if (!text || isStreaming) return
 
     setInput('')
-    resetTextareaHeight()
+    requestAnimationFrame(autosize)
     setError(null)
     setPendingUserMsg(text)
 
@@ -54,7 +80,6 @@ export function ChatPanel({
     accRef.current = ''
     setIsStreaming(true)
     setStreamingContent('')
-
     const baseHistory = chatHistory
 
     try {
@@ -75,21 +100,14 @@ export function ChatPanel({
         accRef.current += chunk
         setStreamingContent(accRef.current)
       }
-      onHistoryUpdate([
-        ...baseHistory,
-        { role: 'user', content: text },
-        { role: 'assistant', content: accRef.current },
-      ])
+      onHistoryUpdate([...baseHistory, { role: 'user', content: text }, { role: 'assistant', content: accRef.current }])
     } catch (err: unknown) {
-      const isAbort = (err as { name?: string })?.name === 'AbortError'
+      const isAbort = (err as { name?: string })?.name === 'AbortError' || controller.signal.aborted
       if (accRef.current) {
         onHistoryUpdate([
           ...baseHistory,
           { role: 'user', content: text },
-          {
-            role: 'assistant',
-            content: isAbort ? accRef.current + ' *(stopped)*' : accRef.current,
-          },
+          { role: 'assistant', content: isAbort ? `${accRef.current} *(stopped)*` : accRef.current },
         ])
       }
       if (!isAbort) setError(parseApiError(err))
@@ -101,112 +119,112 @@ export function ChatPanel({
     }
   }
 
-  const handleStop = () => abortRef.current?.abort()
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      void handleSubmit()
+      void send(input)
     }
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInput(e.target.value)
-    e.target.style.height = 'auto'
-    e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`
-  }
-
-  const resetTextareaHeight = () => {
-    if (textareaRef.current) textareaRef.current.style.height = 'auto'
-  }
-
-  if (disabledReason) {
-    return (
-      <div className="chat-panel">
-        {chatHistory.length > 0 && (
-          <div className="chat-messages">
-            {chatHistory.map((msg, i) => <MsgBubble key={i} message={msg} />)}
-          </div>
-        )}
-        <div className="chat-empty">{disabledReason}</div>
-      </div>
-    )
-  }
+  const empty = chatHistory.length === 0 && pendingUserMsg === null
 
   return (
-    <div className="chat-panel">
-      {chatHistory.length === 0 && !isStreaming && (
-        <div className="chat-empty">Ask a follow-up question about this role.</div>
-      )}
-      <div className="chat-messages">
-        {chatHistory.map((msg, i) => (
-          <MsgBubble key={i} message={msg} />
-        ))}
-        {pendingUserMsg !== null && (
-          <MsgBubble message={{ role: 'user', content: pendingUserMsg }} />
-        )}
-        {isStreaming && (
-          <div className="chat-message assistant streaming">
-            {streamingContent ? (
-              <div
-                className="chat-content"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(streamingContent) }}
-              />
-            ) : (
-              <div className="chat-content chat-typing">
-                <span className="spinner" style={{ width: 12, height: 12 }} />
+    <>
+      <section className="card chat rise" style={{ animationDelay: '160ms' }}>
+        <div className="card-head">
+          <MessageSquareText size={16} className="muted" />
+          <h3>Ask about this role</h3>
+          {chatHistory.length > 0 && !isStreaming && (
+            <button className="icon-btn sm danger" title="Clear conversation" aria-label="Clear conversation" onClick={onClear}>
+              <Trash2 size={14} />
+            </button>
+          )}
+        </div>
+
+        {disabledReason ? (
+          <>
+            {chatHistory.length > 0 && <Messages history={chatHistory} />}
+            <p className="chat-intro">{disabledReason}</p>
+          </>
+        ) : empty ? (
+          <>
+            <p className="chat-intro">Claude has this posting, your resume, and the analysis above.</p>
+            <div className="suggestions">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} className="suggestion" onClick={() => void send(s)}>
+                  <Sparkles size={14} />
+                  {s}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="messages" aria-live="polite">
+            <Messages history={chatHistory} />
+            {pendingUserMsg !== null && <div className="msg-user">{pendingUserMsg}</div>}
+            {isStreaming && (
+              <div className="msg-assistant">
+                <span className="msg-avatar"><LogoMark size={20} /></span>
+                {streamingContent ? (
+                  <div className="msg-body caret" dangerouslySetInnerHTML={{ __html: renderMarkdown(streamingContent) }} />
+                ) : (
+                  <div className="typing" aria-label="Claude is writing"><i /><i /><i /></div>
+                )}
               </div>
             )}
+            {error && <div className="callout bad">{error}</div>}
+            {/* Clears the sticky composer when scrolled into view. */}
+            <div ref={bottomRef} style={{ scrollMarginBottom: 96 }} />
           </div>
         )}
-        {error && (
-          <div className="banner banner-error" style={{ margin: '4px 0 0' }}>
-            {error}
+      </section>
+
+      {!disabledReason && (
+        <div className="composer-wrap">
+          <div className="composer">
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              placeholder="Ask a follow-up question"
+              onChange={(e) => {
+                setInput(e.target.value)
+                autosize()
+              }}
+              onKeyDown={onKeyDown}
+              disabled={isStreaming}
+              aria-label="Ask a follow-up question"
+            />
+            {isStreaming ? (
+              <button className="send-btn stop" title="Stop" aria-label="Stop" onClick={() => abortRef.current?.abort()}>
+                <Square size={12} fill="currentColor" />
+              </button>
+            ) : (
+              <button className="send-btn" title="Send" aria-label="Send" disabled={!input.trim()} onClick={() => void send(input)}>
+                <ArrowUp size={17} strokeWidth={2.5} />
+              </button>
+            )}
           </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
-      <div className="chat-input-area">
-        <textarea
-          ref={textareaRef}
-          className="chat-input"
-          value={input}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask a follow-up… (Enter to send, Shift+Enter for newline)"
-          rows={1}
-          disabled={isStreaming}
-        />
-        {isStreaming ? (
-          <button className="btn-secondary btn-sm chat-send-btn" onClick={handleStop}>
-            Stop
-          </button>
-        ) : (
-          <button
-            className="btn-primary btn-sm chat-send-btn"
-            onClick={() => void handleSubmit()}
-            disabled={!input.trim()}
-          >
-            Send
-          </button>
-        )}
-      </div>
-    </div>
+          <div className="composer-hint">Enter to send · Shift+Enter for a new line</div>
+        </div>
+      )}
+    </>
   )
 }
 
-function MsgBubble({ message }: { message: ChatMessage }) {
-  const isUser = message.role === 'user'
+function Messages({ history }: { history: ChatMessage[] }) {
   return (
-    <div className={`chat-message ${isUser ? 'user' : 'assistant'}`}>
-      {isUser ? (
-        <div className="chat-content">{message.content}</div>
-      ) : (
-        <div
-          className="chat-content"
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(message.content) }}
-        />
+    <>
+      {history.map((m, i) =>
+        m.role === 'user' ? (
+          <div key={i} className="msg-user">{m.content}</div>
+        ) : (
+          <div key={i} className="msg-assistant">
+            <span className="msg-avatar"><LogoMark size={20} /></span>
+            <div className="msg-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
+          </div>
+        ),
       )}
-    </div>
+    </>
   )
 }
